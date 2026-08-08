@@ -1,0 +1,315 @@
+<%- include("../partials/header") %>
+
+<section class="admin-page">
+  <div class="container">
+
+    <div class="admin-heading">
+      <div>
+        <span class="section-label">
+          KULLANICI DETAYI
+        </span>
+
+        <h1>
+          <%= selectedUser.username %>
+        </h1>
+
+        <p>
+          Kullanıcının istatistiklerini, bakiyesini ve yetkisini yönet.
+        </p>
+      </div>
+
+      <a href="/admin/users" class="secondary-button">
+        Kullanıcılara Dön
+      </a>
+    </div>
+
+    <div class="admin-user-profile-card">
+
+      <div class="admin-user-avatar">
+        <%= selectedUser.username.charAt(0).toUpperCase() %>
+      </div>
+
+      <div class="admin-user-main-info">
+
+        <strong>
+          <%= selectedUser.username %>
+        </strong>
+
+        <span>
+          <%= selectedUser.email %>
+        </span>
+
+        <small>
+          Kayıt tarihi:
+          <%= new Date(
+            selectedUser.created_at
+          ).toLocaleString("tr-TR") %>
+        </small>
+
+      </div>
+
+      <div class="admin-user-current-balance">
+        <small>Mevcut bakiye</small>
+
+        <strong>
+          <%= Number(
+            selectedUser.balance
+          ).toLocaleString("tr-TR") %>
+        </strong>
+
+        <span>coin</span>
+      </div>
+
+    </div>
+
+    <div class="admin-stat-grid admin-user-detail-stats">
+
+      <article class="admin-stat-card">
+        <span>Açılan kasa</span>
+
+        <strong>
+          <%= stats.openingCount.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Harcanan coin</span>
+
+        <strong>
+          <%= stats.spentBalance.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Envanter ürünü</span>
+
+        <strong>
+          <%= stats.inventoryCount.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Envanter değeri</span>
+
+        <strong>
+          <%= stats.inventoryValue.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+    </div>
+
+    <div class="admin-user-management-grid">
+
+      <section class="admin-panel-card">
+
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">
+              BAKİYE
+            </span>
+
+            <h2>Coin işlemi</h2>
+          </div>
+        </div>
+
+        <form
+          action="/admin/users/<%= selectedUser.id %>/balance"
+          method="POST"
+          class="admin-form"
+        >
+
+          <div class="admin-form-grid single-column-form">
+
+            <label>
+              İşlem türü
+
+              <select name="operation" required>
+                <option value="add">
+                  Coin ekle
+                </option>
+
+                <option value="remove">
+                  Coin çıkar
+                </option>
+              </select>
+            </label>
+
+            <label>
+              Coin miktarı
+
+              <input
+                type="number"
+                name="amount"
+                min="1"
+                max="100000000"
+                step="1"
+                required
+                placeholder="Örnek: 5000"
+              >
+            </label>
+
+          </div>
+
+          <div class="admin-form-footer">
+            <p>
+              Bu sistem yalnızca sanal coin bakiyesini değiştirir.
+            </p>
+
+            <button type="submit" class="primary-button">
+              Bakiyeyi Güncelle
+            </button>
+          </div>
+
+        </form>
+
+      </section>
+
+      <section class="admin-panel-card">
+
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">
+              YETKİ
+            </span>
+
+            <h2>Hesap yetkisi</h2>
+          </div>
+        </div>
+
+        <form
+          action="/admin/users/<%= selectedUser.id %>/role"
+          method="POST"
+          class="admin-form"
+        >
+
+          <div class="admin-form-grid single-column-form">
+
+            <label>
+              Kullanıcı rolü
+
+              <select name="role" required>
+
+                <option
+                  value="user"
+                  <%= selectedUser.role === "user"
+                    ? "selected"
+                    : "" %>
+                >
+                  Kullanıcı
+                </option>
+
+                <option
+                  value="admin"
+                  <%= selectedUser.role === "admin"
+                    ? "selected"
+                    : "" %>
+                >
+                  Admin
+                </option>
+
+              </select>
+            </label>
+
+          </div>
+
+          <div class="admin-form-footer">
+            <p>
+              Admin rolü site yönetim ekranlarına erişim sağlar.
+            </p>
+
+            <button type="submit" class="primary-button">
+              Yetkiyi Güncelle
+            </button>
+          </div>
+
+        </form>
+
+      </section>
+
+    </div>
+
+    <section class="admin-panel-card admin-user-openings">
+
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">
+            GEÇMİŞ
+          </span>
+
+          <h2>Son kasa açılışları</h2>
+        </div>
+      </div>
+
+      <% if (recentOpenings.length === 0) { %>
+
+        <div class="empty-box admin-empty-box">
+          Kullanıcı henüz kasa açmadı.
+        </div>
+
+      <% } else { %>
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table">
+
+            <thead>
+              <tr>
+                <th>Kasa</th>
+                <th>Skin</th>
+                <th>Nadirlik</th>
+                <th>Değer</th>
+                <th>Tarih</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <% recentOpenings.forEach((opening) => { %>
+
+                <tr>
+                  <td>
+                    <%= opening.case_name %>
+                  </td>
+
+                  <td>
+                    <strong>
+                      <%= opening.item_name %>
+                    </strong>
+                  </td>
+
+                  <td>
+                    <%= opening.rarity %>
+                  </td>
+
+                  <td>
+                    <%= Number(
+                      opening.value
+                    ).toLocaleString("tr-TR") %>
+                    coin
+                  </td>
+
+                  <td>
+                    <%= new Date(
+                      opening.created_at
+                    ).toLocaleString("tr-TR") %>
+                  </td>
+                </tr>
+
+              <% }) %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      <% } %>
+
+    </section>
+
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

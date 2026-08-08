@@ -1,0 +1,258 @@
+<%- include("../partials/header") %>
+
+<section class="admin-page">
+  <div class="container">
+
+    <div class="admin-heading">
+      <div>
+        <span class="section-label">YÖNETİM MERKEZİ</span>
+        <h1>Admin Paneli</h1>
+        <p>
+          Kullanıcıları, kasaları ve sanal skinleri buradan yönetebilirsin.
+        </p>
+      </div>
+
+      <div class="admin-heading-actions">
+
+        <a href="/admin/users" class="secondary-button">
+  Kullanıcı Yönetimi
+</a>
+
+  <a href="/admin/cases" class="primary-button">
+    Kasa Yönetimi
+  </a>
+
+  <a href="/admin/items" class="secondary-button">
+    Skin Yönetimi
+  </a>
+
+  <div class="admin-account-box">
+    <small>Giriş yapan admin</small>
+    <strong><%= user.username %></strong>
+  </div>
+
+</div>
+
+    <div class="admin-stat-grid">
+
+      <article class="admin-stat-card">
+        <span>Toplam kullanıcı</span>
+        <strong>
+          <%= stats.totalUsers.toLocaleString("tr-TR") %>
+        </strong>
+        <small>Kayıtlı hesap</small>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Toplam sanal bakiye</span>
+        <strong>
+          <%= stats.totalBalance.toLocaleString("tr-TR") %>
+        </strong>
+        <small>Coin</small>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Toplam kasa</span>
+        <strong>
+          <%= stats.totalCases.toLocaleString("tr-TR") %>
+        </strong>
+        <small>
+          <%= stats.activeCases.toLocaleString("tr-TR") %> aktif kasa
+        </small>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Toplam skin</span>
+        <strong>
+          <%= stats.totalItems.toLocaleString("tr-TR") %>
+        </strong>
+        <small>Sanal ürün</small>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Kasa açılışı</span>
+        <strong>
+          <%= stats.totalOpenings.toLocaleString("tr-TR") %>
+        </strong>
+        <small>Toplam açılış</small>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Skin değeri</span>
+        <strong>
+          <%= stats.totalItemValue.toLocaleString("tr-TR") %>
+        </strong>
+        <small>Toplam sanal değer</small>
+      </article>
+
+    </div>
+
+    <div class="admin-section-grid">
+
+      <section class="admin-panel-card">
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">KULLANICILAR</span>
+            <h2>Son kayıt olanlar</h2>
+          </div>
+
+          <span class="admin-count">
+            <%= stats.totalUsers %> kullanıcı
+          </span>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kullanıcı</th>
+                <th>E-posta</th>
+                <th>Bakiye</th>
+                <th>Yetki</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <% latestUsers.forEach((account) => { %>
+                <tr>
+                  <td>
+                    <strong><%= account.username %></strong>
+                  </td>
+
+                  <td>
+                    <%= account.email %>
+                  </td>
+
+                  <td>
+                    <%= Number(account.balance).toLocaleString("tr-TR") %>
+                    coin
+                  </td>
+
+                  <td>
+                    <span class="role-badge role-<%= account.role %>">
+                      <%= account.role === "admin" ? "Admin" : "Kullanıcı" %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-panel-card">
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">KASALAR</span>
+            <h2>Kasa listesi</h2>
+          </div>
+
+          <span class="admin-count">
+            <%= stats.totalCases %> kasa
+          </span>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Kasa</th>
+                <th>Fiyat</th>
+                <th>Ürün</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <% cases.forEach((caseItem) => { %>
+                <tr>
+                  <td>
+                    <strong><%= caseItem.name %></strong>
+                  </td>
+
+                  <td>
+                    <%= Number(caseItem.price).toLocaleString("tr-TR") %>
+                    coin
+                  </td>
+
+                  <td>
+                    <%= caseItem.item_count %>
+                  </td>
+
+                  <td>
+                    <% if (caseItem.is_active) { %>
+                      <span class="status-badge status-active">
+                        Aktif
+                      </span>
+                    <% } else { %>
+                      <span class="status-badge status-passive">
+                        Pasif
+                      </span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <section class="admin-panel-card admin-items-section">
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">SKİNLER</span>
+          <h2>Son eklenen sanal skinler</h2>
+        </div>
+
+        <span class="admin-count">
+          <%= stats.totalItems %> skin
+        </span>
+      </div>
+
+      <div class="admin-item-grid">
+        <% items.forEach((item) => { %>
+
+          <%
+            const rarityClass = item.rarity
+              .toLocaleLowerCase("tr-TR")
+              .replaceAll("ı", "i")
+              .replaceAll("ş", "s")
+              .replaceAll("ğ", "g")
+              .replaceAll("ü", "u")
+              .replaceAll("ö", "o")
+              .replaceAll("ç", "c");
+          %>
+
+          <article
+            class="admin-item-card rarity-border-<%= rarityClass %>"
+          >
+            <div
+              class="admin-item-image rarity-background-<%= rarityClass %>"
+            >
+              <% if (item.image) { %>
+                <img src="<%= item.image %>" alt="<%= item.name %>">
+              <% } else { %>
+                <span><%= item.rarity %></span>
+              <% } %>
+            </div>
+
+            <div class="admin-item-content">
+              <small><%= item.rarity %></small>
+              <strong><%= item.name %></strong>
+
+              <span>
+                <%= Number(item.value).toLocaleString("tr-TR") %>
+                coin
+              </span>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

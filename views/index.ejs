@@ -1,0 +1,153 @@
+<%- include("partials/header") %>
+
+<section class="hero">
+  <div class="container hero-content">
+    <div>
+      <span class="hero-badge">
+        TAMAMEN SANAL
+      </span>
+
+      <h1>
+        Kasayı seç,
+        <span>şansını dene.</span>
+      </h1>
+
+      <p>
+        Gerçek para kullanmadan sanal coinlerle kasa aç,
+        ürünleri envanterinde biriktir ve koleksiyonunu büyüt.
+      </p>
+
+      <% if (!user) { %>
+        <div class="hero-buttons">
+          <a href="/register" class="primary-button">
+            Ücretsiz Başla
+          </a>
+
+          <a href="/login" class="secondary-button">
+            Giriş Yap
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="hero-panel">
+      <span>Başlangıç Bonusu</span>
+
+      <strong>10.000 COIN</strong>
+
+      <p>
+        Yeni hesaplara otomatik olarak eklenir.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="section-label">KASALAR</span>
+
+        <h2>
+          Bir kasa seç
+        </h2>
+      </div>
+
+      <p>
+        Her kasanın fiyatı, ürünleri ve çıkma oranları farklıdır.
+      </p>
+    </div>
+
+    <div class="case-grid">
+      <% cases.forEach((caseItem) => { %>
+        <article class="case-card">
+          <div class="case-visual">
+            <div class="case-box-shape">
+              <span>?</span>
+            </div>
+
+            <div class="case-glow"></div>
+          </div>
+
+          <div class="case-card-content">
+            <span class="case-item-count">
+              <%= caseItem.item_count %> farklı ürün
+            </span>
+
+            <h3>
+              <%= caseItem.name %>
+            </h3>
+
+            <p>
+              <%= caseItem.description %>
+            </p>
+
+            <div class="case-card-footer">
+              <div>
+                <small>Fiyat</small>
+
+                <strong>
+                  <%= Number(caseItem.price).toLocaleString("tr-TR") %>
+                  coin
+                </strong>
+              </div>
+
+              <a
+                href="/case/<%= caseItem.id %>"
+                class="primary-button small-button"
+              >
+                Kasayı Gör
+              </a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section dark-section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="section-label">CANLI AKIŞ</span>
+
+        <h2>
+          Son çıkan ürünler
+        </h2>
+      </div>
+    </div>
+
+    <% if (latestOpenings.length === 0) { %>
+      <div class="empty-box">
+        Henüz hiç kasa açılmadı.
+      </div>
+    <% } else { %>
+      <div class="opening-list">
+        <% latestOpenings.forEach((opening) => { %>
+          <div class="opening-row">
+            <div
+              class="rarity-dot rarity-<%= opening.rarity.toLowerCase() %>"
+            ></div>
+
+            <div class="opening-user">
+              <strong><%= opening.username %></strong>
+              <span>bir ürün çıkardı</span>
+            </div>
+
+            <div class="opening-item">
+              <strong><%= opening.item_name %></strong>
+
+              <span>
+                <%= Number(opening.value).toLocaleString("tr-TR") %>
+                coin
+              </span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

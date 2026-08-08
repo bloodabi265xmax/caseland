@@ -1,0 +1,252 @@
+<%- include("../partials/header") %>
+
+<section class="admin-page">
+  <div class="container">
+
+    <div class="admin-heading">
+      <div>
+        <span class="section-label">SKİN DÜZENLE</span>
+
+        <h1>
+          <%= item.name %>
+        </h1>
+
+        <p>
+          Skinin adını, nadirliğini, değerini ve görselini değiştirebilirsin.
+        </p>
+      </div>
+
+      <div class="admin-heading-actions">
+        <a href="/admin/items" class="secondary-button">
+          Skinlere Dön
+        </a>
+      </div>
+    </div>
+
+    <div class="admin-edit-layout">
+
+      <section class="admin-panel-card">
+
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">BİLGİLER</span>
+
+            <h2>Skin bilgilerini düzenle</h2>
+          </div>
+        </div>
+
+        <form
+          action="/admin/items/<%= item.id %>/edit"
+          method="POST"
+          enctype="multipart/form-data"
+          class="admin-form"
+        >
+
+          <div class="admin-form-grid single-column-form">
+
+            <label>
+              Skin adı
+
+              <input
+                type="text"
+                name="name"
+                minlength="3"
+                maxlength="120"
+                required
+                value="<%= item.name %>"
+              >
+            </label>
+
+            <label>
+              Nadirlik
+
+              <select name="rarity" required>
+
+                <option
+                  value="Mavi"
+                  <%= item.rarity === "Mavi" ? "selected" : "" %>
+                >
+                  Mavi
+                </option>
+
+                <option
+                  value="Mor"
+                  <%= item.rarity === "Mor" ? "selected" : "" %>
+                >
+                  Mor
+                </option>
+
+                <option
+                  value="Pembe"
+                  <%= item.rarity === "Pembe" ? "selected" : "" %>
+                >
+                  Pembe
+                </option>
+
+                <option
+                  value="Kırmızı"
+                  <%= item.rarity === "Kırmızı" ? "selected" : "" %>
+                >
+                  Kırmızı
+                </option>
+
+                <option
+                  value="Altın"
+                  <%= item.rarity === "Altın" ? "selected" : "" %>
+                >
+                  Altın
+                </option>
+
+              </select>
+            </label>
+
+            <label>
+              Sanal coin değeri
+
+              <input
+                type="number"
+                name="value"
+                min="0"
+                max="100000000"
+                step="1"
+                required
+                value="<%= Number(item.value) %>"
+              >
+            </label>
+
+            <label>
+  Yeni görsel seç
+
+  <input
+    type="file"
+    name="image_file"
+    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+  >
+</label>
+
+<label>
+  Alternatif görsel bağlantısı
+
+  <input
+    type="url"
+    name="image_url"
+    placeholder="https://site.com/skin.png"
+  >
+</label>
+
+<% if (item.image) { %>
+  <label class="remove-image-label">
+    <input
+      type="checkbox"
+      name="remove_image"
+      value="1"
+    >
+
+    Mevcut görseli kaldır
+  </label>
+<% } %>
+
+          </div>
+
+          <div class="admin-form-footer">
+            <a
+              href="/admin/items"
+              class="secondary-button"
+            >
+              İptal
+            </a>
+
+            <button
+              type="submit"
+              class="primary-button"
+            >
+              Değişiklikleri Kaydet
+            </button>
+          </div>
+
+        </form>
+
+      </section>
+
+      <section class="admin-panel-card admin-preview-card">
+
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">ÖN İZLEME</span>
+
+            <h2>Mevcut görünüm</h2>
+          </div>
+        </div>
+
+        <div class="admin-preview-content">
+
+          <%
+            const rarityClass = item.rarity
+              .toLocaleLowerCase("tr-TR")
+              .replaceAll("ı", "i")
+              .replaceAll("ş", "s")
+              .replaceAll("ğ", "g")
+              .replaceAll("ü", "u")
+              .replaceAll("ö", "o")
+              .replaceAll("ç", "c");
+          %>
+
+          <article
+            class="item-card admin-preview-item rarity-border-<%= rarityClass %>"
+          >
+
+            <div
+              class="item-placeholder rarity-background-<%= rarityClass %>"
+            >
+
+              <% if (item.image) { %>
+
+                <img
+                  src="<%= item.image %>"
+                  alt="<%= item.name %>"
+                  class="skin-preview-image"
+                >
+
+              <% } else { %>
+
+                <span>
+                  <%= item.rarity %>
+                </span>
+
+              <% } %>
+
+            </div>
+
+            <div class="item-card-content">
+
+              <span class="rarity-name">
+                <%= item.rarity %>
+              </span>
+
+              <h3>
+                <%= item.name %>
+              </h3>
+
+              <div class="item-information">
+
+                <strong>
+                  <%= Number(item.value).toLocaleString("tr-TR") %>
+                  coin
+                </strong>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

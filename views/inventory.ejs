@@ -1,0 +1,415 @@
+<%- include("partials/header") %>
+
+<section class="inventory-page">
+  <div class="container">
+
+    <div class="section-heading inventory-heading">
+
+      <div>
+        <span class="section-label">
+          KOLEKSİYON
+        </span>
+
+        <h1>
+          Envanterim
+        </h1>
+
+        <p class="inventory-heading-description">
+          Skinlerini incele, filtrele veya sanal coine dönüştür.
+        </p>
+      </div>
+
+      <div class="inventory-total">
+        <small>Toplam envanter değeri</small>
+
+        <strong>
+          <%= stats.totalValue.toLocaleString("tr-TR") %>
+          coin
+        </strong>
+
+        <span>
+          <%= stats.totalItems %> skin
+        </span>
+      </div>
+
+    </div>
+
+    <div class="inventory-stat-grid">
+
+      <article class="inventory-stat-card">
+        <span>Toplam skin</span>
+
+        <strong>
+          <%= stats.totalItems.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="inventory-stat-card">
+        <span>Toplam değer</span>
+
+        <strong>
+          <%= stats.totalValue.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+      <article class="inventory-stat-card">
+        <span>Tümünü satarsan</span>
+
+        <strong>
+          <%= stats.totalSellValue.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+      <article class="inventory-stat-card">
+        <span>Görüntülenen değer</span>
+
+        <strong>
+          <%= visibleValue.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+    </div>
+
+    <section class="inventory-toolbar">
+
+      <form
+        action="/inventory"
+        method="GET"
+        class="inventory-filter-form"
+      >
+
+        <label>
+          Nadirlik
+
+          <select name="rarity">
+            <option value="">
+              Tüm nadirlikler
+            </option>
+
+            <option
+              value="Mavi"
+              <%= filters.rarity === "Mavi" ? "selected" : "" %>
+            >
+              Mavi
+            </option>
+
+            <option
+              value="Mor"
+              <%= filters.rarity === "Mor" ? "selected" : "" %>
+            >
+              Mor
+            </option>
+
+            <option
+              value="Pembe"
+              <%= filters.rarity === "Pembe" ? "selected" : "" %>
+            >
+              Pembe
+            </option>
+
+            <option
+              value="Kırmızı"
+              <%= filters.rarity === "Kırmızı" ? "selected" : "" %>
+            >
+              Kırmızı
+            </option>
+
+            <option
+              value="Altın"
+              <%= filters.rarity === "Altın" ? "selected" : "" %>
+            >
+              Altın
+            </option>
+          </select>
+        </label>
+
+        <label>
+          Sıralama
+
+          <select name="sort">
+            <option
+              value="newest"
+              <%= filters.sort === "newest" ? "selected" : "" %>
+            >
+              En yeni
+            </option>
+
+            <option
+              value="oldest"
+              <%= filters.sort === "oldest" ? "selected" : "" %>
+            >
+              En eski
+            </option>
+
+            <option
+              value="value-high"
+              <%= filters.sort === "value-high" ? "selected" : "" %>
+            >
+              Değer: yüksekten düşüğe
+            </option>
+
+            <option
+              value="value-low"
+              <%= filters.sort === "value-low" ? "selected" : "" %>
+            >
+              Değer: düşükten yükseğe
+            </option>
+
+            <option
+              value="name"
+              <%= filters.sort === "name" ? "selected" : "" %>
+            >
+              İsme göre
+            </option>
+          </select>
+        </label>
+
+        <button type="submit" class="primary-button">
+          Uygula
+        </button>
+
+        <% if (filters.rarity || filters.sort !== "newest") { %>
+          <a
+            href="/inventory"
+            class="secondary-button"
+          >
+            Temizle
+          </a>
+        <% } %>
+
+      </form>
+
+      <% if (stats.totalItems > 0) { %>
+
+        <form
+          action="/inventory/sell-all"
+          method="POST"
+          onsubmit="return confirm('Envanterindeki tüm skinleri satmak istediğine emin misin? Bu işlem geri alınamaz.');"
+        >
+          <button
+            type="submit"
+            class="inventory-sell-all-button"
+          >
+            Tümünü Sat
+            <span>
+              +<%= stats.totalSellValue.toLocaleString("tr-TR") %>
+              coin
+            </span>
+          </button>
+        </form>
+
+      <% } %>
+
+    </section>
+
+    <div class="inventory-notice">
+      Skinler mevcut sanal değerlerinin %80’i karşılığında satılır.
+      Gerçek para veya gerçek CS2 ürünü içermez.
+    </div>
+
+    <% if (inventory.length === 0) { %>
+
+      <div class="empty-box large-empty-box">
+
+        <h2>
+          <%= stats.totalItems === 0
+            ? "Envanterin şu anda boş"
+            : "Filtreye uygun skin bulunamadı" %>
+        </h2>
+
+        <p>
+          <%= stats.totalItems === 0
+            ? "Bir kasa açarak ilk skinini kazanabilirsin."
+            : "Filtreleri temizleyerek diğer skinlerini görüntüleyebilirsin." %>
+        </p>
+
+        <% if (stats.totalItems === 0) { %>
+
+          <a href="/" class="primary-button">
+            Kasalara Git
+          </a>
+
+        <% } else { %>
+
+          <a href="/inventory" class="primary-button">
+            Filtreleri Temizle
+          </a>
+
+        <% } %>
+
+      </div>
+
+    <% } else { %>
+
+      <form
+        action="/inventory/sell-selected"
+        method="POST"
+        id="bulkSellForm"
+      >
+
+        <div class="inventory-selection-bar">
+
+          <label class="inventory-select-all">
+            <input
+              type="checkbox"
+              id="selectAllInventory"
+            >
+
+            <span>
+              Tüm görüntülenenleri seç
+            </span>
+          </label>
+
+          <div class="inventory-selection-summary">
+
+            <span>
+              Seçilen:
+              <strong id="selectedItemCount">0</strong>
+            </span>
+
+            <span>
+              Satış değeri:
+              <strong id="selectedSellValue">0</strong>
+              coin
+            </span>
+
+            <button
+              type="submit"
+              id="sellSelectedButton"
+              class="sell-selected-button"
+              disabled
+            >
+              Seçilenleri Sat
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="item-grid inventory-item-grid">
+
+          <% inventory.forEach((item) => { %>
+
+            <%
+              const rarityClass = String(item.rarity || "Mavi")
+                .toLocaleLowerCase("tr-TR")
+                .replaceAll("ı", "i")
+                .replaceAll("ş", "s")
+                .replaceAll("ğ", "g")
+                .replaceAll("ü", "u")
+                .replaceAll("ö", "o")
+                .replaceAll("ç", "c");
+
+              const sellValue =
+                Math.floor(Number(item.value) * 0.8);
+            %>
+
+            <article
+              class="item-card inventory-card rarity-border-<%= rarityClass %>"
+            >
+
+              <label class="inventory-select-checkbox">
+                <input
+                  type="checkbox"
+                  name="selected_items"
+                  value="<%= item.id %>"
+                  data-sell-value="<%= sellValue %>"
+                  class="inventory-item-checkbox"
+                >
+
+                <span></span>
+              </label>
+
+              <div
+                class="item-placeholder rarity-background-<%= rarityClass %>"
+              >
+
+                <% if (item.image) { %>
+
+                  <img
+                    src="<%= item.image %>"
+                    alt="<%= item.name %>"
+                    class="inventory-skin-image"
+                    loading="lazy"
+                  >
+
+                <% } else { %>
+
+                  <span>
+                    <%= item.rarity %>
+                  </span>
+
+                <% } %>
+
+              </div>
+
+              <div class="item-card-content">
+
+                <span class="rarity-name">
+                  <%= item.rarity %>
+                </span>
+
+                <h3>
+                  <%= item.name %>
+                </h3>
+
+                <p class="case-source">
+                  <%= item.case_name || "Bilinmeyen kasa" %>
+                </p>
+
+                <div class="inventory-value">
+
+                  <small>Ürün değeri</small>
+
+                  <strong>
+                    <%= Number(item.value).toLocaleString("tr-TR") %>
+                    coin
+                  </strong>
+
+                </div>
+
+                <div class="inventory-card-footer">
+
+                  <span>
+                    Satış:
+                    <strong>
+                      <%= sellValue.toLocaleString("tr-TR") %>
+                    </strong>
+                  </span>
+
+                  <button
+                    type="submit"
+                    formaction="/inventory/<%= item.id %>/sell"
+                    formmethod="POST"
+                    class="sell-button"
+                    onclick="return confirm('Bu skini satmak istediğine emin misin?');"
+                  >
+                    Tek Sat
+                  </button>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          <% }) %>
+
+        </div>
+
+      </form>
+
+    <% } %>
+
+  </div>
+</section>
+
+<script src="/js/inventory.js"></script>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,418 @@
+<%- include("../partials/header") %>
+
+<section class="admin-page">
+  <div class="container">
+
+    <div class="admin-heading">
+      <div>
+        <span class="section-label">KASA DÜZENLE</span>
+
+        <h1>
+          <%= caseData.name %>
+        </h1>
+
+        <p>
+          Kasa bilgilerini, içindeki skinleri ve çıkma oranlarını yönet.
+        </p>
+      </div>
+
+      <div class="admin-heading-actions">
+        <a href="/case/<%= caseData.id %>" class="secondary-button">
+          Kasayı Görüntüle
+        </a>
+
+        <a href="/admin/cases" class="secondary-button">
+          Kasalara Dön
+        </a>
+      </div>
+    </div>
+
+    <div class="admin-edit-layout case-admin-layout">
+
+      <section class="admin-panel-card">
+
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">KASA BİLGİLERİ</span>
+            <h2>Genel ayarlar</h2>
+          </div>
+        </div>
+
+        <form
+          action="/admin/cases/<%= caseData.id %>/edit"
+          method="POST"
+          enctype="multipart/form-data"
+          class="admin-form"
+        >
+
+          <div class="admin-form-grid single-column-form">
+
+            <label>
+              Kasa adı
+
+              <input
+                type="text"
+                name="name"
+                minlength="3"
+                maxlength="100"
+                required
+                value="<%= caseData.name %>"
+              >
+            </label>
+
+            <label>
+              Kasa fiyatı
+
+              <input
+                type="number"
+                name="price"
+                min="0"
+                max="100000000"
+                step="1"
+                required
+                value="<%= Number(caseData.price) %>"
+              >
+            </label>
+
+            <label>
+  Yeni kasa görseli seç
+
+  <input
+    type="file"
+    name="image_file"
+    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+  >
+</label>
+
+<label>
+  Alternatif görsel bağlantısı
+
+  <input
+    type="url"
+    name="image_url"
+    placeholder="https://site.com/kasa.png"
+  >
+</label>
+
+<% if (caseData.image) { %>
+  <label class="remove-image-label">
+    <input
+      type="checkbox"
+      name="remove_image"
+      value="1"
+    >
+
+    Mevcut kasa görselini kaldır
+  </label>
+<% } %>
+
+            <label>
+              Durum
+
+              <select name="is_active">
+
+                <option
+                  value="0"
+                  <%= caseData.is_active ? "" : "selected" %>
+                >
+                  Pasif
+                </option>
+
+                <option
+                  value="1"
+                  <%= caseData.is_active ? "selected" : "" %>
+                >
+                  Aktif
+                </option>
+
+              </select>
+            </label>
+
+            <label>
+              Açıklama
+
+              <textarea
+                name="description"
+                maxlength="255"
+              ><%= caseData.description || "" %></textarea>
+            </label>
+
+          </div>
+
+          <div class="admin-form-footer">
+            <p>
+              Toplam oran %100 değilse kasayı pasif tut.
+            </p>
+
+            <button type="submit" class="primary-button">
+              Kasa Bilgilerini Kaydet
+            </button>
+          </div>
+
+        </form>
+
+      </section>
+
+      <section class="admin-panel-card case-chance-summary">
+
+        <div class="admin-panel-heading">
+          <div>
+            <span class="section-label">ORAN DURUMU</span>
+            <h2>Toplam çıkma oranı</h2>
+          </div>
+        </div>
+
+        <div class="case-chance-content">
+
+          <strong
+            class="chance-total-number <%= Math.abs(totalChance - 100) <= 0.01
+              ? 'chance-complete'
+              : 'chance-incomplete' %>"
+          >
+            %<%= Number(totalChance).toFixed(2) %>
+          </strong>
+
+          <div class="chance-progress">
+            <div
+              class="chance-progress-fill"
+              style="width: <%= Math.min(totalChance, 100) %>%"
+            ></div>
+          </div>
+
+          <% if (Math.abs(totalChance - 100) <= 0.01) { %>
+
+            <p class="chance-success-text">
+              Oranlar tamamlandı. Kasa aktif edilebilir.
+            </p>
+
+          <% } else if (totalChance < 100) { %>
+
+            <p class="chance-warning-text">
+              Kalan oran:
+              %<%= Number(100 - totalChance).toFixed(2) %>
+            </p>
+
+          <% } else { %>
+
+            <p class="chance-error-text">
+              Oran toplamı %100'ü geçiyor.
+            </p>
+
+          <% } %>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <section class="admin-panel-card admin-case-items-section">
+
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">SKİN EKLE</span>
+          <h2>Kasaya skin ekle</h2>
+        </div>
+      </div>
+
+      <form
+        action="/admin/cases/<%= caseData.id %>/items"
+        method="POST"
+        class="admin-form"
+      >
+
+        <div class="admin-form-grid">
+
+          <label>
+            Skin seç
+
+            <select name="item_id" required>
+              <option value="">
+                Skin seç
+              </option>
+
+              <% allItems.forEach((item) => { %>
+
+                <option value="<%= item.id %>">
+                  <%= item.name %>
+                  —
+                  <%= item.rarity %>
+                  —
+                  <%= Number(item.value).toLocaleString("tr-TR") %> coin
+                </option>
+
+              <% }) %>
+            </select>
+          </label>
+
+          <label>
+            Çıkma oranı (%)
+
+            <input
+              type="number"
+              name="chance"
+              min="0.0001"
+              max="100"
+              step="0.0001"
+              required
+              placeholder="Örnek: 25"
+            >
+          </label>
+
+        </div>
+
+        <div class="admin-form-footer">
+          <p>
+            Mevcut toplam:
+            %<%= Number(totalChance).toFixed(2) %>.
+            Toplam oran %100 olmalıdır.
+          </p>
+
+          <button type="submit" class="primary-button">
+            Skini Kasaya Ekle
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <section class="admin-panel-card admin-case-items-section">
+
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">KASA İÇERİĞİ</span>
+          <h2>Eklenen skinler</h2>
+        </div>
+
+        <span class="admin-count">
+          <%= caseItems.length %> skin
+        </span>
+      </div>
+
+      <% if (caseItems.length === 0) { %>
+
+        <div class="empty-box admin-empty-box">
+          Bu kasanın içinde henüz skin bulunmuyor.
+        </div>
+
+      <% } else { %>
+
+        <div class="case-item-admin-list">
+
+          <% caseItems.forEach((item) => { %>
+
+            <%
+              const rarityClass = String(item.rarity || "Mavi")
+                .toLocaleLowerCase("tr-TR")
+                .replaceAll("ı", "i")
+                .replaceAll("ş", "s")
+                .replaceAll("ğ", "g")
+                .replaceAll("ü", "u")
+                .replaceAll("ö", "o")
+                .replaceAll("ç", "c");
+            %>
+
+            <article
+              class="case-item-admin-row rarity-border-<%= rarityClass %>"
+            >
+
+              <div
+                class="case-item-admin-image rarity-background-<%= rarityClass %>"
+              >
+
+                <% if (item.image) { %>
+
+                  <img
+                    src="<%= item.image %>"
+                    alt="<%= item.name %>"
+                  >
+
+                <% } else { %>
+
+                  <span>
+                    <%= item.rarity %>
+                  </span>
+
+                <% } %>
+
+              </div>
+
+              <div class="case-item-admin-info">
+
+                <span class="rarity-name">
+                  <%= item.rarity %>
+                </span>
+
+                <strong>
+                  <%= item.name %>
+                </strong>
+
+                <small>
+                  Değer:
+                  <%= Number(item.value).toLocaleString("tr-TR") %>
+                  coin
+                </small>
+
+              </div>
+
+              <form
+                action="/admin/cases/<%= caseData.id %>/items/<%= item.case_item_id %>/edit"
+                method="POST"
+                class="case-item-chance-form"
+              >
+
+                <label>
+                  Çıkma oranı
+
+                  <div class="chance-input-group">
+                    <input
+                      type="number"
+                      name="chance"
+                      min="0.0001"
+                      max="100"
+                      step="0.0001"
+                      required
+                      value="<%= Number(item.chance) %>"
+                    >
+
+                    <span>%</span>
+                  </div>
+                </label>
+
+                <button
+                  type="submit"
+                  class="admin-edit-button"
+                >
+                  Oranı Kaydet
+                </button>
+
+              </form>
+
+              <form
+                action="/admin/cases/<%= caseData.id %>/items/<%= item.case_item_id %>/delete"
+                method="POST"
+                onsubmit="return confirm('<%= item.name %> adlı skini kasadan kaldırmak istediğine emin misin?');"
+              >
+                <button
+                  type="submit"
+                  class="admin-delete-button"
+                >
+                  Kasadan Kaldır
+                </button>
+              </form>
+
+            </article>
+
+          <% }) %>
+
+        </div>
+
+      <% } %>
+
+    </section>
+
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

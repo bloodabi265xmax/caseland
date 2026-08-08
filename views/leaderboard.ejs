@@ -1,0 +1,419 @@
+<%- include("partials/header") %>
+
+<section class="leaderboard-page">
+  <div class="container">
+
+    <div class="leaderboard-heading">
+      <div>
+        <span class="section-label">
+          SIRALAMALAR
+        </span>
+
+        <h1>
+          Liderlik Tablosu
+        </h1>
+
+        <p>
+          En zengin, en aktif ve en şanslı oyuncuları görüntüle.
+        </p>
+      </div>
+
+      <a href="/" class="secondary-button">
+        Kasalara Dön
+      </a>
+    </div>
+
+    <div class="leaderboard-stat-grid">
+
+      <article class="leaderboard-stat-card">
+        <span>Toplam oyuncu</span>
+
+        <strong>
+          <%= generalStats.totalUsers.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="leaderboard-stat-card">
+        <span>Toplam kasa açılışı</span>
+
+        <strong>
+          <%= generalStats.totalOpenings.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="leaderboard-stat-card">
+        <span>Toplam sanal bakiye</span>
+
+        <strong>
+          <%= generalStats.totalBalance.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+      <article class="leaderboard-stat-card">
+        <span>En değerli düşüş</span>
+
+        <strong>
+          <%= generalStats.highestDropValue.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+    </div>
+
+    <div class="leaderboard-tabs">
+
+      <button
+        type="button"
+        class="leaderboard-tab active"
+        data-target="balanceBoard"
+      >
+        En Zenginler
+      </button>
+
+      <button
+        type="button"
+        class="leaderboard-tab"
+        data-target="openingBoard"
+      >
+        En Çok Kasa Açanlar
+      </button>
+
+      <button
+        type="button"
+        class="leaderboard-tab"
+        data-target="inventoryBoard"
+      >
+        En Değerli Envanterler
+      </button>
+
+      <button
+        type="button"
+        class="leaderboard-tab"
+        data-target="dropBoard"
+      >
+        En İyi Düşüşler
+      </button>
+
+    </div>
+
+    <section
+      id="balanceBoard"
+      class="leaderboard-panel active"
+    >
+
+      <div class="leaderboard-panel-heading">
+        <div>
+          <span class="section-label">
+            BAKİYE
+          </span>
+
+          <h2>
+            En zengin oyuncular
+          </h2>
+        </div>
+      </div>
+
+      <div class="leaderboard-list">
+
+        <% richestUsers.forEach((account, index) => { %>
+
+          <article
+            class="leaderboard-row <%= index < 3 ? `top-rank rank-${index + 1}` : "" %>"
+          >
+
+            <div class="leaderboard-rank">
+              <% if (index === 0) { %>
+                🥇
+              <% } else if (index === 1) { %>
+                🥈
+              <% } else if (index === 2) { %>
+                🥉
+              <% } else { %>
+                #<%= index + 1 %>
+              <% } %>
+            </div>
+
+            <div class="leaderboard-player">
+              <div class="leaderboard-avatar">
+                <%= account.username.charAt(0).toUpperCase() %>
+              </div>
+
+              <div>
+                <strong>
+                  <%= account.username %>
+                </strong>
+
+                <span>
+                  <%= account.role === "admin" ? "Admin" : "Oyuncu" %>
+                </span>
+              </div>
+            </div>
+
+            <div class="leaderboard-value">
+              <strong>
+                <%= Number(account.balance).toLocaleString("tr-TR") %>
+              </strong>
+
+              <span>coin</span>
+            </div>
+
+          </article>
+
+        <% }) %>
+
+      </div>
+
+    </section>
+
+    <section
+      id="openingBoard"
+      class="leaderboard-panel"
+    >
+
+      <div class="leaderboard-panel-heading">
+        <div>
+          <span class="section-label">
+            AKTİFLİK
+          </span>
+
+          <h2>
+            En çok kasa açan oyuncular
+          </h2>
+        </div>
+      </div>
+
+      <div class="leaderboard-list">
+
+        <% mostOpenings.forEach((account, index) => { %>
+
+          <article
+            class="leaderboard-row <%= index < 3 ? `top-rank rank-${index + 1}` : "" %>"
+          >
+
+            <div class="leaderboard-rank">
+              <% if (index === 0) { %>
+                🥇
+              <% } else if (index === 1) { %>
+                🥈
+              <% } else if (index === 2) { %>
+                🥉
+              <% } else { %>
+                #<%= index + 1 %>
+              <% } %>
+            </div>
+
+            <div class="leaderboard-player">
+              <div class="leaderboard-avatar">
+                <%= account.username.charAt(0).toUpperCase() %>
+              </div>
+
+              <div>
+                <strong>
+                  <%= account.username %>
+                </strong>
+
+                <span>
+                  Kasa açılışı
+                </span>
+              </div>
+            </div>
+
+            <div class="leaderboard-value">
+              <strong>
+                <%= Number(account.opening_count).toLocaleString("tr-TR") %>
+              </strong>
+
+              <span>kasa</span>
+            </div>
+
+          </article>
+
+        <% }) %>
+
+      </div>
+
+    </section>
+
+    <section
+      id="inventoryBoard"
+      class="leaderboard-panel"
+    >
+
+      <div class="leaderboard-panel-heading">
+        <div>
+          <span class="section-label">
+            ENVANTER
+          </span>
+
+          <h2>
+            En değerli envanterler
+          </h2>
+        </div>
+      </div>
+
+      <div class="leaderboard-list">
+
+        <% mostValuableInventories.forEach((account, index) => { %>
+
+          <article
+            class="leaderboard-row <%= index < 3 ? `top-rank rank-${index + 1}` : "" %>"
+          >
+
+            <div class="leaderboard-rank">
+              <% if (index === 0) { %>
+                🥇
+              <% } else if (index === 1) { %>
+                🥈
+              <% } else if (index === 2) { %>
+                🥉
+              <% } else { %>
+                #<%= index + 1 %>
+              <% } %>
+            </div>
+
+            <div class="leaderboard-player">
+              <div class="leaderboard-avatar">
+                <%= account.username.charAt(0).toUpperCase() %>
+              </div>
+
+              <div>
+                <strong>
+                  <%= account.username %>
+                </strong>
+
+                <span>
+                  <%= Number(account.item_count) %> ürün
+                </span>
+              </div>
+            </div>
+
+            <div class="leaderboard-value">
+              <strong>
+                <%= Number(account.inventory_value).toLocaleString("tr-TR") %>
+              </strong>
+
+              <span>coin</span>
+            </div>
+
+          </article>
+
+        <% }) %>
+
+      </div>
+
+    </section>
+
+    <section
+      id="dropBoard"
+      class="leaderboard-panel"
+    >
+
+      <div class="leaderboard-panel-heading">
+        <div>
+          <span class="section-label">
+            ŞANS
+          </span>
+
+          <h2>
+            En değerli düşüşler
+          </h2>
+        </div>
+      </div>
+
+      <% if (bestDrops.length === 0) { %>
+
+        <div class="empty-box">
+          Henüz kasa açılışı yapılmadı.
+        </div>
+
+      <% } else { %>
+
+        <div class="leaderboard-list">
+
+          <% bestDrops.forEach((drop, index) => { %>
+
+            <%
+              const rarityClass = String(drop.rarity || "Mavi")
+                .toLocaleLowerCase("tr-TR")
+                .replaceAll("ı", "i")
+                .replaceAll("ş", "s")
+                .replaceAll("ğ", "g")
+                .replaceAll("ü", "u")
+                .replaceAll("ö", "o")
+                .replaceAll("ç", "c");
+            %>
+
+            <article
+              class="leaderboard-row drop-row <%= index < 3 ? `top-rank rank-${index + 1}` : "" %>"
+            >
+
+              <div class="leaderboard-rank">
+                <% if (index === 0) { %>
+                  🥇
+                <% } else if (index === 1) { %>
+                  🥈
+                <% } else if (index === 2) { %>
+                  🥉
+                <% } else { %>
+                  #<%= index + 1 %>
+                <% } %>
+              </div>
+
+              <div class="drop-item-image rarity-background-<%= rarityClass %>">
+
+                <% if (drop.image) { %>
+
+                  <img
+                    src="<%= drop.image %>"
+                    alt="<%= drop.item_name %>"
+                  >
+
+                <% } else { %>
+
+                  <span>
+                    <%= drop.rarity %>
+                  </span>
+
+                <% } %>
+
+              </div>
+
+              <div class="leaderboard-player">
+                <div>
+                  <strong>
+                    <%= drop.item_name %>
+                  </strong>
+
+                  <span>
+                    <%= drop.username %> tarafından çıkarıldı
+                  </span>
+                </div>
+              </div>
+
+              <div class="leaderboard-value">
+                <strong>
+                  <%= Number(drop.value).toLocaleString("tr-TR") %>
+                </strong>
+
+                <span>coin</span>
+              </div>
+
+            </article>
+
+          <% }) %>
+
+        </div>
+
+      <% } %>
+
+    </section>
+
+  </div>
+</section>
+
+<script src="/js/leaderboard.js"></script>
+
+<%- include("partials/footer") %>

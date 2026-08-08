@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title><%= title %></title>
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="/" class="logo">
+        CASE<span>ARENA</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/">Kasalar</a>
+
+        <a href="/leaderboard">
+          Liderlik
+      </a>
+
+        <% if (user) { %>
+
+  <a href="/profile">
+    Profilim
+  </a>        
+
+  <a href="/inventory">
+    Envanterim
+  </a>
+
+  <a href="/daily-bonus">
+    Günlük Bonus
+  </a>
+
+  <% if (user.role === "admin") { %>
+
+  <a href="/admin" class="admin-nav-link">
+    Admin Paneli
+  </a>
+
+  <a href="/admin/users" class="admin-nav-link">
+    Kullanıcılar
+  </a>
+
+  <a href="/admin/cases" class="admin-nav-link">
+    Kasa Yönetimi
+  </a>
+
+  <a href="/admin/items" class="admin-nav-link">
+    Skinler
+  </a>
+
+<% } %>
+          <div class="balance-box">
+            <span>Coin</span>
+
+            <strong id="headerBalance">
+              <%= Number(user.balance).toLocaleString("tr-TR") %>
+            </strong>
+          </div>
+
+          <span class="username">
+            <%= user.username %>
+          </span>
+
+          <form action="/logout" method="POST">
+            <button class="nav-button danger-button" type="submit">
+              Çıkış
+            </button>
+          </form>
+        <% } else { %>
+          <a href="/login">Giriş Yap</a>
+
+          <a href="/register" class="nav-button">
+            Kayıt Ol
+          </a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container message-container">
+      <% if (success) { %>
+        <div class="alert success-alert">
+          <%= success %>
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="alert error-alert">
+          <%= error %>
+        </div>
+      <% } %>
+    </div>

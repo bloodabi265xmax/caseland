@@ -1,0 +1,281 @@
+<%- include("../partials/header") %>
+
+<section class="admin-page">
+  <div class="container">
+
+    <div class="admin-heading">
+      <div>
+        <span class="section-label">SKİN YÖNETİMİ</span>
+
+        <h1>Skinler</h1>
+
+        <p>
+          Yeni sanal skin ekleyebilir, mevcut skinleri
+          düzenleyebilir veya kullanılmayanları silebilirsin.
+        </p>
+      </div>
+
+      <div class="admin-heading-actions">
+        <a href="/admin" class="secondary-button">
+          Admin Paneli
+        </a>
+      </div>
+    </div>
+
+    <section class="admin-panel-card admin-create-card">
+
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">YENİ SKİN</span>
+
+          <h2>Skin ekle</h2>
+        </div>
+      </div>
+
+      <form
+          action="/admin/items"
+          method="POST"
+          enctype="multipart/form-data"
+          class="admin-form"
+>
+
+        <div class="admin-form-grid">
+
+          <label>
+            Skin adı
+
+            <input
+              type="text"
+              name="name"
+              minlength="3"
+              maxlength="120"
+              required
+              placeholder="Örnek: AK-47 | Neon Rider"
+            >
+          </label>
+
+          <label>
+            Nadirlik
+
+            <select name="rarity" required>
+              <option value="">
+                Nadirlik seç
+              </option>
+
+              <option value="Mavi">
+                Mavi
+              </option>
+
+              <option value="Mor">
+                Mor
+              </option>
+
+              <option value="Pembe">
+                Pembe
+              </option>
+
+              <option value="Kırmızı">
+                Kırmızı
+              </option>
+
+              <option value="Altın">
+                Altın
+              </option>
+            </select>
+          </label>
+
+          <label>
+            Sanal coin değeri
+
+            <input
+              type="number"
+              name="value"
+              min="0"
+              max="100000000"
+              step="1"
+              required
+              placeholder="Örnek: 2500"
+            >
+          </label>
+
+          <label>
+  Bilgisayardan görsel seç
+
+  <input
+    type="file"
+    name="image_file"
+    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+  >
+</label>
+
+<label>
+  Alternatif görsel bağlantısı
+
+  <input
+    type="url"
+    name="image_url"
+    placeholder="https://site.com/skin.png"
+  >
+</label>
+
+        </div>
+
+        <div class="admin-form-footer">
+          <p>
+            Görsel bağlantısı boş bırakılırsa nadirlik rengi gösterilir.
+          </p>
+
+          <button type="submit" class="primary-button">
+            Skin Ekle
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <section class="admin-panel-card admin-items-management">
+
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">TÜM SKİNLER</span>
+
+          <h2>Skin listesi</h2>
+        </div>
+
+        <span class="admin-count">
+          <%= items.length %> skin
+        </span>
+      </div>
+
+      <% if (items.length === 0) { %>
+
+        <div class="empty-box admin-empty-box">
+          Henüz skin eklenmemiş.
+        </div>
+
+      <% } else { %>
+
+        <div class="admin-management-grid">
+
+          <% items.forEach((item) => { %>
+
+           <%
+  const rarityClass = String(item.rarity || "Mavi")
+    .toLocaleLowerCase("tr-TR")
+    .replaceAll("ı", "i")
+    .replaceAll("ş", "s")
+    .replaceAll("ğ", "g")
+    .replaceAll("ü", "u")
+    .replaceAll("ö", "o")
+    .replaceAll("ç", "c");
+%>
+
+            <article
+              class="admin-management-item rarity-border-<%= rarityClass %>"
+            >
+
+              <div
+                class="admin-management-image rarity-background-<%= rarityClass %>"
+              >
+
+                <% if (item.image) { %>
+
+                  <img
+                    src="<%= item.image %>"
+                    alt="<%= item.name %>"
+                    loading="lazy"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  >
+
+                  <span class="image-fallback">
+                    <%= item.rarity %>
+                  </span>
+
+                <% } else { %>
+
+                  <span class="image-fallback visible-fallback">
+                    <%= item.rarity %>
+                  </span>
+
+                <% } %>
+
+              </div>
+
+              <div class="admin-management-content">
+
+                <div class="admin-item-top-row">
+                  <span class="rarity-name">
+                    <%= item.rarity %>
+                  </span>
+
+                  <span class="item-id">
+                    #<%= item.id %>
+                  </span>
+                </div>
+
+                <h3>
+                  <%= item.name %>
+                </h3>
+
+                <div class="admin-item-details">
+
+                  <div>
+                    <small>Değer</small>
+
+                    <strong>
+                      <%= Number(item.value).toLocaleString("tr-TR") %>
+                      coin
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Kasa sayısı</small>
+
+                    <strong>
+                      <%= Number(item.case_count || 0) %>
+                    </strong>
+                  </div>
+
+                </div>
+
+                <div class="admin-item-actions">
+
+                  <a
+                    href="/admin/items/<%= item.id %>/edit"
+                    class="admin-edit-button"
+                  >
+                    Düzenle
+                  </a>
+
+                  <form
+                    action="/admin/items/<%= item.id %>/delete"
+                    method="POST"
+                    onsubmit="return confirm('<%= item.name %> adlı skini silmek istediğine emin misin?');"
+                  >
+                    <button
+                      type="submit"
+                      class="admin-delete-button"
+                    >
+                      Sil
+                    </button>
+                  </form>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          <% }) %>
+
+        </div>
+
+      <% } %>
+
+    </section>
+
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

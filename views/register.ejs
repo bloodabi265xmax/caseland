@@ -1,0 +1,82 @@
+<%- include("partials/header") %>
+
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-heading">
+      <span class="section-label">
+        YENİ HESAP
+      </span>
+
+      <h1>Kayıt Ol</h1>
+
+      <p>
+        Hesabını oluştur ve 10.000 sanal coin ile başla.
+      </p>
+    </div>
+
+    <form action="/register" method="POST" class="auth-form">
+      <label>
+        Kullanıcı adı
+
+        <input
+          type="text"
+          name="username"
+          minlength="3"
+          maxlength="30"
+          required
+          autocomplete="username"
+          placeholder="Örnek: Yunus01"
+        >
+      </label>
+
+      <label>
+        E-posta adresi
+
+        <input
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder="ornek@mail.com"
+        >
+      </label>
+
+      <label>
+        Şifre
+
+        <input
+          type="password"
+          name="password"
+          minlength="6"
+          required
+          autocomplete="new-password"
+          placeholder="En az 6 karakter"
+        >
+      </label>
+
+      <label>
+        Şifre tekrarı
+
+        <input
+          type="password"
+          name="passwordConfirm"
+          minlength="6"
+          required
+          autocomplete="new-password"
+          placeholder="Şifreni tekrar yaz"
+        >
+      </label>
+
+      <button type="submit" class="primary-button full-button">
+        Hesabımı Oluştur
+      </button>
+    </form>
+
+    <p class="auth-bottom-text">
+      Zaten hesabın var mı?
+      <a href="/login">Giriş yap</a>
+    </p>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

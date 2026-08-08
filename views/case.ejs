@@ -1,0 +1,202 @@
+<%- include("partials/header") %>
+
+<section class="case-page">
+  <div class="container">
+
+    <a href="/" class="back-link">
+      ← Tüm kasalara dön
+    </a>
+
+    <div class="case-title-area">
+      <div>
+        <span class="section-label">
+          KASA AÇILIŞI
+        </span>
+
+        <h1>
+          <%= caseData.name %>
+        </h1>
+
+        <p>
+          <%= caseData.description %>
+        </p>
+      </div>
+
+      <div class="case-price-large">
+        <small>Kasa fiyatı</small>
+
+        <strong>
+          <%= Number(caseData.price).toLocaleString("tr-TR") %>
+          coin
+        </strong>
+      </div>
+    </div>
+
+    <div class="case-opener">
+
+      <div class="roulette-window">
+
+        <div class="roulette-marker"></div>
+
+        <div id="rouletteTrack" class="roulette-track">
+
+          <% for (let i = 0; i < 12; i++) { %>
+            <% const item = items[i % items.length]; %>
+
+            <div
+              class="roulette-item rarity-border-<%= item.rarity
+                .toLocaleLowerCase("tr-TR")
+                .replaceAll("ı", "i")
+                .replaceAll("ş", "s")
+                .replaceAll("ğ", "g")
+                .replaceAll("ü", "u")
+                .replaceAll("ö", "o")
+                .replaceAll("ç", "c") %>"
+            >
+
+              <div
+                class="item-placeholder rarity-background-<%= item.rarity
+                  .toLocaleLowerCase("tr-TR")
+                  .replaceAll("ı", "i")
+                  .replaceAll("ş", "s")
+                  .replaceAll("ğ", "g")
+                  .replaceAll("ü", "u")
+                  .replaceAll("ö", "o")
+                  .replaceAll("ç", "c") %>"
+              >
+                <span>
+                  <%= item.rarity %>
+                </span>
+              </div>
+
+              <strong>
+                <%= item.name %>
+              </strong>
+
+            </div>
+          <% } %>
+
+        </div>
+      </div>
+
+      <div id="resultBox" class="result-box hidden">
+        <span>
+          KAZANDIĞIN ÜRÜN
+        </span>
+
+        <h2 id="resultName"></h2>
+
+        <p id="resultValue"></p>
+      </div>
+
+      <% if (user) { %>
+
+        <button
+          id="openCaseButton"
+          class="primary-button open-case-button"
+          type="button"
+          data-case-id="<%= caseData.id %>"
+        >
+          Kasayı Aç –
+          <%= Number(caseData.price).toLocaleString("tr-TR") %>
+          Coin
+        </button>
+
+      <% } else { %>
+
+        <a
+          href="/login"
+          class="primary-button open-case-button"
+        >
+          Kasa Açmak İçin Giriş Yap
+        </a>
+
+      <% } %>
+
+      <p id="caseMessage" class="case-message"></p>
+
+    </div>
+
+    <section class="case-contents">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">
+            İÇERİK
+          </span>
+
+          <h2>
+            Kasadan çıkabilecek ürünler
+          </h2>
+        </div>
+      </div>
+
+      <div class="item-grid">
+
+        <% items.forEach((item) => { %>
+
+          <% 
+            const rarityClass = item.rarity
+              .toLocaleLowerCase("tr-TR")
+              .replaceAll("ı", "i")
+              .replaceAll("ş", "s")
+              .replaceAll("ğ", "g")
+              .replaceAll("ü", "u")
+              .replaceAll("ö", "o")
+              .replaceAll("ç", "c");
+          %>
+
+          <article
+            class="item-card rarity-border-<%= rarityClass %>"
+          >
+
+            <div
+              class="item-placeholder rarity-background-<%= rarityClass %>"
+            >
+              <span>
+                <%= item.rarity %>
+              </span>
+            </div>
+
+            <div class="item-card-content">
+
+              <span class="rarity-name">
+                <%= item.rarity %>
+              </span>
+
+              <h3>
+                <%= item.name %>
+              </h3>
+
+              <div class="item-information">
+
+                <strong>
+                  <%= Number(item.value).toLocaleString("tr-TR") %>
+                  coin
+                </strong>
+
+                <span>
+                  %<%= Number(item.chance).toLocaleString("tr-TR") %>
+                </span>
+
+              </div>
+            </div>
+
+          </article>
+
+        <% }) %>
+
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<script
+  id="caseItemsData"
+  type="application/json"
+><%- JSON.stringify(items).replace(/</g, "\\u003c") %></script>
+
+<script src="/js/case.js"></script>
+
+<%- include("partials/footer") %>

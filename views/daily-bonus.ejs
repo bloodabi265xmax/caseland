@@ -1,0 +1,204 @@
+<%- include("partials/header") %>
+
+<section class="daily-bonus-page">
+  <div class="container">
+
+    <% if (successMessage) { %>
+  <div class="alert alert-success">
+    <%= successMessage %>
+  </div>
+<% } %>
+
+<% if (errorMessage) { %>
+  <div class="alert alert-error">
+    <%= errorMessage %>
+  </div>
+<% } %>
+
+    <div class="daily-bonus-heading">
+      <div>
+        <span class="section-label">
+          GÜNLÜK ÖDÜL
+        </span>
+
+        <h1>
+          Günlük Bonus
+        </h1>
+
+        <p>
+          Her 24 saatte bir ücretsiz sanal coin kazan.
+        </p>
+      </div>
+
+      <a href="/" class="secondary-button">
+        Kasalara Dön
+      </a>
+    </div>
+
+    <div class="daily-bonus-layout">
+
+      <section class="daily-bonus-card">
+
+        <div class="daily-bonus-glow"></div>
+
+        <span class="daily-bonus-label">
+          BUGÜNÜN ÖDÜLÜ
+        </span>
+
+        <strong class="daily-bonus-amount">
+          <%= Number(bonusAmount).toLocaleString("tr-TR") %>
+          COIN
+        </strong>
+
+        <p>
+          Ödül doğrudan sanal bakiyene eklenir.
+        </p>
+
+        <% if (canClaim) { %>
+
+          <form action="/daily-bonus" method="POST">
+  <button
+    type="submit"
+    class="bonus-button"
+    <%= canClaim ? "" : "disabled" %>
+  >
+    <% if (canClaim) { %>
+      <%= bonusAmount %> Coin Bonusu Al
+    <% } else { %>
+      Bonus Zaten Alındı
+    <% } %>
+  </button>
+</form>
+
+        <% } else { %>
+
+          <div class="daily-countdown-box">
+            <span>
+              Sonraki ödüle kalan süre
+            </span>
+
+            <strong
+              id="dailyCountdown"
+              data-remaining="<%= remainingMilliseconds %>"
+            >
+              Hesaplanıyor...
+            </strong>
+          </div>
+
+          <button
+            type="button"
+            class="primary-button daily-claim-button"
+            disabled
+          >
+            Bonus Alındı
+          </button>
+
+        <% } %>
+
+      </section>
+
+      <section class="daily-history-card">
+
+        <div class="daily-history-heading">
+          <span class="section-label">
+            GEÇMİŞ
+          </span>
+
+          <h2>
+            Son bonusların
+          </h2>
+        </div>
+
+        <% if (bonusHistory.length === 0) { %>
+
+          <div class="empty-box">
+            Henüz günlük bonus almadın.
+          </div>
+
+        <% } else { %>
+
+          <div class="daily-history-list">
+
+            <% bonusHistory.forEach((bonus) => { %>
+
+              <div class="daily-history-row">
+
+                <div>
+                  <strong>
+                    +<%= Number(bonus.amount).toLocaleString("tr-TR") %>
+                    coin
+                  </strong>
+
+                  <span>
+                    Günlük bonus
+                  </span>
+                </div>
+
+                <time>
+                  <%= new Date(
+                    bonus.claimed_at
+                  ).toLocaleString("tr-TR") %>
+                </time>
+
+              </div>
+
+            <% }) %>
+
+          </div>
+
+        <% } %>
+
+      </section>
+
+    </div>
+
+  </div>
+</section>
+
+<% if (!canClaim) { %>
+  <script>
+    const countdownElement =
+      document.getElementById("dailyCountdown");
+
+    let remainingMilliseconds = Number(
+      countdownElement.dataset.remaining
+    );
+
+    function updateCountdown() {
+      if (remainingMilliseconds <= 0) {
+        countdownElement.textContent =
+          "Ödül hazır!";
+
+        window.location.reload();
+        return;
+      }
+
+      const totalSeconds = Math.floor(
+        remainingMilliseconds / 1000
+      );
+
+      const hours = Math.floor(
+        totalSeconds / 3600
+      );
+
+      const minutes = Math.floor(
+        (totalSeconds % 3600) / 60
+      );
+
+      const seconds = totalSeconds % 60;
+
+      countdownElement.textContent =
+        `${String(hours).padStart(2, "0")}:` +
+        `${String(minutes).padStart(2, "0")}:` +
+        `${String(seconds).padStart(2, "0")}`;
+
+      remainingMilliseconds -= 1000;
+    }
+
+    updateCountdown();
+
+    window.setInterval(updateCountdown, 1000);
+  </script>
+<% } %>
+
+<%- include("partials/footer") %>

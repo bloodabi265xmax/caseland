@@ -1,0 +1,328 @@
+<%- include("partials/header") %>
+
+<section class="profile-page">
+  <div class="container">
+
+    <div class="profile-header-card">
+
+      <section class="profile-level-section">
+
+  <div class="profile-level-top">
+
+    <div>
+      <span>
+        Seviye <%= levelProgress.level %>
+      </span>
+
+      <strong>
+        <%= levelProgress.totalXp.toLocaleString("tr-TR") %>
+        toplam XP
+      </strong>
+    </div>
+
+    <div class="profile-next-level">
+      <span>
+        Sonraki seviye
+      </span>
+
+      <strong>
+        <%= levelProgress.remainingXp.toLocaleString("tr-TR") %>
+        XP kaldı
+      </strong>
+    </div>
+
+  </div>
+
+  <div class="profile-xp-progress">
+
+    <div
+      class="profile-xp-progress-fill"
+      style="width: <%= levelProgress.progressPercent %>%"
+    ></div>
+
+  </div>
+
+  <div class="profile-xp-details">
+
+    <span>
+      <%= levelProgress.xpInCurrentLevel.toLocaleString("tr-TR") %>
+      XP
+    </span>
+
+    <span>
+      <%= levelProgress.xpNeededForNextLevel.toLocaleString("tr-TR") %>
+      XP
+    </span>
+
+  </div>
+
+</section>
+
+      <div class="profile-avatar-large">
+        <%= profileUser.username.charAt(0).toUpperCase() %>
+      </div>
+
+      <div class="profile-main-info">
+
+        <span class="section-label">
+          OYUNCU PROFİLİ
+        </span>
+
+        <h1>
+          <%= profileUser.username %>
+        </h1>
+
+        <div class="profile-level-badge">
+  Seviye <%= levelProgress.level %>
+</div>
+
+        <p>
+          <%= profileUser.role === "admin" ? "Admin hesabı" : "Oyuncu hesabı" %>
+        </p>
+
+        <small>
+          Katılım:
+          <%= new Date(profileUser.created_at).toLocaleDateString("tr-TR") %>
+        </small>
+
+      </div>
+
+      <div class="profile-balance-box">
+        <small>Mevcut bakiye</small>
+
+        <strong>
+          <%= Number(profileUser.balance).toLocaleString("tr-TR") %>
+        </strong>
+
+        <span>coin</span>
+      </div>
+
+    </div>
+
+    <div class="profile-stat-grid">
+
+      <article class="profile-stat-card">
+        <span>Toplam kasa açılışı</span>
+
+        <strong>
+          <%= stats.totalOpenings.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="profile-stat-card">
+        <span>Envanterdeki ürün</span>
+
+        <strong>
+          <%= stats.itemCount.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="profile-stat-card">
+        <span>Envanter değeri</span>
+
+        <strong>
+          <%= stats.inventoryValue.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+      <article class="profile-stat-card">
+        <span>En iyi düşüş</span>
+
+        <strong>
+          <%= bestDrop
+            ? Number(bestDrop.value).toLocaleString("tr-TR")
+            : "0" %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+    </div>
+
+    <div class="profile-layout">
+
+      <section class="profile-panel">
+
+        <div class="profile-panel-heading">
+          <div>
+            <span class="section-label">
+              EN İYİ DÜŞÜŞ
+            </span>
+
+            <h2>
+              En değerli skinin
+            </h2>
+          </div>
+        </div>
+
+        <% if (!bestDrop) { %>
+
+          <div class="empty-box profile-empty-box">
+            Henüz kasa açmadın.
+          </div>
+
+        <% } else { %>
+
+          <%
+            const bestRarityClass = String(bestDrop.rarity || "Mavi")
+              .toLocaleLowerCase("tr-TR")
+              .replaceAll("ı", "i")
+              .replaceAll("ş", "s")
+              .replaceAll("ğ", "g")
+              .replaceAll("ü", "u")
+              .replaceAll("ö", "o")
+              .replaceAll("ç", "c");
+          %>
+
+          <article
+            class="profile-best-drop rarity-border-<%= bestRarityClass %>"
+          >
+
+            <div
+              class="profile-best-drop-image rarity-background-<%= bestRarityClass %>"
+            >
+
+              <% if (bestDrop.image) { %>
+
+                <img
+                  src="<%= bestDrop.image %>"
+                  alt="<%= bestDrop.name %>"
+                >
+
+              <% } else { %>
+
+                <span>
+                  <%= bestDrop.rarity %>
+                </span>
+
+              <% } %>
+
+            </div>
+
+            <div class="profile-best-drop-info">
+
+              <span class="rarity-name">
+                <%= bestDrop.rarity %>
+              </span>
+
+              <h3>
+                <%= bestDrop.name %>
+              </h3>
+
+              <strong>
+                <%= Number(bestDrop.value).toLocaleString("tr-TR") %>
+                coin
+              </strong>
+
+              <small>
+                <%= new Date(bestDrop.created_at).toLocaleString("tr-TR") %>
+              </small>
+
+            </div>
+
+          </article>
+
+        <% } %>
+
+      </section>
+
+      <section class="profile-panel">
+
+        <div class="profile-panel-heading">
+          <div>
+            <span class="section-label">
+              SON AÇILIŞLAR
+            </span>
+
+            <h2>
+              Son kazandığın skinler
+            </h2>
+          </div>
+        </div>
+
+        <% if (recentOpenings.length === 0) { %>
+
+          <div class="empty-box profile-empty-box">
+            Henüz kasa açılışı bulunmuyor.
+          </div>
+
+        <% } else { %>
+
+          <div class="profile-opening-list">
+
+            <% recentOpenings.forEach((opening) => { %>
+
+              <%
+                const rarityClass = String(opening.rarity || "Mavi")
+                  .toLocaleLowerCase("tr-TR")
+                  .replaceAll("ı", "i")
+                  .replaceAll("ş", "s")
+                  .replaceAll("ğ", "g")
+                  .replaceAll("ü", "u")
+                  .replaceAll("ö", "o")
+                  .replaceAll("ç", "c");
+              %>
+
+              <article class="profile-opening-row">
+
+                <div
+                  class="profile-opening-image rarity-background-<%= rarityClass %>"
+                >
+
+                  <% if (opening.image) { %>
+
+                    <img
+                      src="<%= opening.image %>"
+                      alt="<%= opening.item_name %>"
+                    >
+
+                  <% } else { %>
+
+                    <span>
+                      <%= opening.rarity %>
+                    </span>
+
+                  <% } %>
+
+                </div>
+
+                <div class="profile-opening-info">
+
+                  <strong>
+                    <%= opening.item_name %>
+                  </strong>
+
+                  <span>
+                    <%= opening.case_name %>
+                  </span>
+
+                </div>
+
+                <div class="profile-opening-value">
+
+                  <strong>
+                    <%= Number(opening.value).toLocaleString("tr-TR") %>
+                  </strong>
+
+                  <span>coin</span>
+
+                </div>
+
+              </article>
+
+            <% }) %>
+
+          </div>
+
+        <% } %>
+
+      </section>
+
+    </div>
+
+  </div>
+</section>
+
+<%- include("partials/footer") %>

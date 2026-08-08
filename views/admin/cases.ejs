@@ -1,0 +1,303 @@
+<%- include("partials/header") %>
+
+<section class="case-page">
+  <div class="container">
+
+    <a href="/" class="back-link">
+      ← Tüm kasalara dön
+    </a>
+
+    <div class="case-title-area">
+      <div>
+        <span class="section-label">KASA AÇILIŞI</span>
+
+        <h1><%= caseData.name %></h1>
+
+        <p>
+          <%= caseData.description || "Bu kasayı açarak sanal skin kazanabilirsin." %>
+        </p>
+      </div>
+
+      <div class="case-price-large">
+        <small>Kasa fiyatı</small>
+
+        <strong>
+          <%= Number(caseData.price).toLocaleString("tr-TR") %>
+          coin
+        </strong>
+      </div>
+    </div>
+
+    <div class="case-showcase">
+
+      <div class="case-showcase-image">
+        <% if (caseData.image) { %>
+
+          <img
+            src="<%= caseData.image %>"
+            alt="<%= caseData.name %>"
+          >
+
+        <% } else { %>
+
+          <div class="case-box-shape large-case-box">
+            <span>?</span>
+          </div>
+
+        <% } %>
+      </div>
+
+      <div class="case-showcase-info">
+        <span>İçerik</span>
+
+        <strong>
+          <%= items.length %> farklı skin
+        </strong>
+
+        <p>
+          Sonuç sunucu tarafından belirlenir. Animasyon yalnızca
+          kazanan ürünü görsel olarak gösterir.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="case-opener">
+
+      <div id="rouletteWindow" class="roulette-window">
+
+        <div class="roulette-marker">
+          <span></span>
+        </div>
+
+        <div id="rouletteTrack" class="roulette-track">
+
+          <% for (let i = 0; i < 12; i++) { %>
+
+            <%
+              const item = items[i % items.length];
+
+              const rarityClass = String(item.rarity || "Mavi")
+                .toLocaleLowerCase("tr-TR")
+                .replaceAll("ı", "i")
+                .replaceAll("ş", "s")
+                .replaceAll("ğ", "g")
+                .replaceAll("ü", "u")
+                .replaceAll("ö", "o")
+                .replaceAll("ç", "c");
+            %>
+
+            <div
+              class="roulette-item rarity-border-<%= rarityClass %>"
+            >
+
+              <div
+                class="roulette-item-image rarity-background-<%= rarityClass %>"
+              >
+
+                <% if (item.image) { %>
+
+                  <img
+                    src="<%= item.image %>"
+                    alt="<%= item.name %>"
+                  >
+
+                <% } else { %>
+
+                  <span><%= item.rarity %></span>
+
+                <% } %>
+
+              </div>
+
+              <div class="roulette-item-info">
+                <small><%= item.rarity %></small>
+                <strong><%= item.name %></strong>
+              </div>
+
+            </div>
+
+          <% } %>
+
+        </div>
+
+        <div id="rouletteOverlay" class="roulette-overlay hidden">
+          <div class="roulette-loading-ring"></div>
+          <span>Sonuç hazırlanıyor...</span>
+        </div>
+
+      </div>
+
+      <div id="resultBox" class="case-result-modal hidden">
+
+        <div id="resultGlow" class="case-result-glow"></div>
+
+        <span class="case-result-label">
+          KAZANDIĞIN SKİN
+        </span>
+
+        <div
+          id="resultImageContainer"
+          class="case-result-image"
+        >
+          <img
+            id="resultImage"
+            src=""
+            alt=""
+            class="hidden"
+          >
+
+          <span id="resultRarityFallback"></span>
+        </div>
+
+        <span id="resultRarity" class="case-result-rarity"></span>
+
+        <h2 id="resultName"></h2>
+
+        <strong id="resultValue"></strong>
+
+        <div class="case-result-actions">
+
+          <a href="/inventory" class="secondary-button">
+            Envantere Git
+          </a>
+
+          <button
+            type="button"
+            id="openAgainButton"
+            class="primary-button"
+          >
+            Tekrar Aç
+          </button>
+
+        </div>
+
+      </div>
+
+      <% if (user) { %>
+
+        <button
+          id="openCaseButton"
+          class="primary-button open-case-button"
+          type="button"
+          data-case-id="<%= caseData.id %>"
+          data-case-price="<%= Number(caseData.price) %>"
+        >
+          Kasayı Aç –
+          <%= Number(caseData.price).toLocaleString("tr-TR") %>
+          Coin
+        </button>
+
+      <% } else { %>
+
+        <a
+          href="/login"
+          class="primary-button open-case-button"
+        >
+          Kasa Açmak İçin Giriş Yap
+        </a>
+
+      <% } %>
+
+      <p id="caseMessage" class="case-message"></p>
+
+    </div>
+
+    <section class="case-contents">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-label">KASA İÇERİĞİ</span>
+
+          <h2>
+            Çıkabilecek skinler
+          </h2>
+        </div>
+
+        <p>
+          Skinlerin çıkma oranları ve sanal değerleri aşağıda gösterilir.
+        </p>
+      </div>
+
+      <div class="item-grid">
+
+        <% items.forEach((item) => { %>
+
+          <%
+            const rarityClass = String(item.rarity || "Mavi")
+              .toLocaleLowerCase("tr-TR")
+              .replaceAll("ı", "i")
+              .replaceAll("ş", "s")
+              .replaceAll("ğ", "g")
+              .replaceAll("ü", "u")
+              .replaceAll("ö", "o")
+              .replaceAll("ç", "c");
+          %>
+
+          <article
+            class="item-card case-content-item rarity-border-<%= rarityClass %>"
+          >
+
+            <div
+              class="item-placeholder rarity-background-<%= rarityClass %>"
+            >
+
+              <% if (item.image) { %>
+
+                <img
+                  src="<%= item.image %>"
+                  alt="<%= item.name %>"
+                  class="case-skin-image"
+                  loading="lazy"
+                >
+
+              <% } else { %>
+
+                <span><%= item.rarity %></span>
+
+              <% } %>
+
+            </div>
+
+            <div class="item-card-content">
+
+              <span class="rarity-name">
+                <%= item.rarity %>
+              </span>
+
+              <h3><%= item.name %></h3>
+
+              <div class="item-information">
+
+                <strong>
+                  <%= Number(item.value).toLocaleString("tr-TR") %>
+                  coin
+                </strong>
+
+                <span>
+                  %<%= Number(item.chance).toLocaleString("tr-TR") %>
+                </span>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        <% }) %>
+
+      </div>
+
+    </section>
+
+  </div>
+</section>
+
+<script
+  id="caseItemsData"
+  type="application/json"
+><%- JSON.stringify(items).replace(/</g, "\\u003c") %></script>
+
+<script src="/js/case.js"></script>
+
+<%- include("partials/footer") %>

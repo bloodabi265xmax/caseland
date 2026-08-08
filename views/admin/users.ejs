@@ -1,0 +1,183 @@
+<%- include("../partials/header") %>
+
+<section class="admin-page">
+  <div class="container">
+
+    <div class="admin-heading">
+      <div>
+        <span class="section-label">
+          KULLANICI YÖNETİMİ
+        </span>
+
+        <h1>Kullanıcılar</h1>
+
+        <p>
+          Kullanıcı hesaplarını, bakiyelerini ve yetkilerini yönet.
+        </p>
+      </div>
+
+      <div class="admin-heading-actions">
+        <a href="/admin" class="secondary-button">
+          Admin Paneli
+        </a>
+      </div>
+    </div>
+
+    <div class="admin-stat-grid admin-user-stats">
+
+      <article class="admin-stat-card">
+        <span>Toplam kullanıcı</span>
+
+        <strong>
+          <%= stats.totalUsers.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Admin sayısı</span>
+
+        <strong>
+          <%= stats.adminCount.toLocaleString("tr-TR") %>
+        </strong>
+      </article>
+
+      <article class="admin-stat-card">
+        <span>Toplam bakiye</span>
+
+        <strong>
+          <%= stats.totalBalance.toLocaleString("tr-TR") %>
+        </strong>
+
+        <small>coin</small>
+      </article>
+
+    </div>
+
+    <section class="admin-panel-card">
+
+      <div class="admin-panel-heading">
+        <div>
+          <span class="section-label">
+            HESAPLAR
+          </span>
+
+          <h2>Kullanıcı listesi</h2>
+        </div>
+
+        <form
+          action="/admin/users"
+          method="GET"
+          class="admin-user-search"
+        >
+          <input
+            type="search"
+            name="search"
+            value="<%= search %>"
+            placeholder="Kullanıcı adı veya e-posta"
+          >
+
+          <button type="submit">
+            Ara
+          </button>
+
+          <% if (search) { %>
+            <a href="/admin/users">
+              Temizle
+            </a>
+          <% } %>
+        </form>
+      </div>
+
+      <% if (users.length === 0) { %>
+
+        <div class="empty-box admin-empty-box">
+          Aramana uygun kullanıcı bulunamadı.
+        </div>
+
+      <% } else { %>
+
+        <div class="admin-table-wrapper">
+
+          <table class="admin-table admin-users-table">
+
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Kullanıcı</th>
+                <th>E-posta</th>
+                <th>Bakiye</th>
+                <th>Kasa</th>
+                <th>Envanter</th>
+                <th>Yetki</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <% users.forEach((account) => { %>
+
+                <tr>
+
+                  <td>
+                    #<%= account.id %>
+                  </td>
+
+                  <td>
+                    <strong>
+                      <%= account.username %>
+                    </strong>
+                  </td>
+
+                  <td>
+                    <%= account.email %>
+                  </td>
+
+                  <td>
+                    <%= Number(account.balance).toLocaleString("tr-TR") %>
+                    coin
+                  </td>
+
+                  <td>
+                    <%= Number(account.opening_count) %>
+                  </td>
+
+                  <td>
+                    <%= Number(account.inventory_count) %>
+                  </td>
+
+                  <td>
+                    <span class="role-badge role-<%= account.role %>">
+                      <%= account.role === "admin"
+                        ? "Admin"
+                        : "Kullanıcı" %>
+                    </span>
+                  </td>
+
+                  <td>
+                    <a
+                      href="/admin/users/<%= account.id %>"
+                      class="admin-table-action"
+                    >
+                      Yönet
+                    </a>
+                  </td>
+
+                </tr>
+
+              <% }) %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      <% } %>
+
+    </section>
+
+  </div>
+</section>
+
+<%- include("../partials/footer") %>
